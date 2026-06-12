@@ -1,0 +1,39 @@
+# ===== 项目报告（不上传） =====
+report/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ===== Node =====
+node_modules/
+dist/
+
+# ===== IDE =====
+.idea/
+*.swp
+*.swo
+
+# ===== 日志 =====
+*.log
+*.err.log
+
+# ===== 数据库 =====
+*.db
+
+# ===== LaTeX 临时文件 =====
+*.aux
+*.out
+*.toc
+*.synctex.gz
+
+# ===== 文档类（根目录报告） =====
+/*.docx
+/*.pdf
+/*.txt
+
+# ===== 根目录临时图片 =====
+/*.jpg

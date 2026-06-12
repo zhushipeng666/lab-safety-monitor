@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+backend/lab_safety.db
+frontend-vue/node_modules/
+frontend-vue/dist/
+.idea/
+

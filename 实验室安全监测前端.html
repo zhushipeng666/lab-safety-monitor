@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>实验室环境与设备用电安全监测系统</title>
+  <style>
+    :root {
+      --bg: #f4f2ed;
+      --panel: #fffaf0;
+      --ink: #1f2526;
+      --muted: #697071;
+      --line: #d9d1c3;
+      --green: #138a63;
+      --blue: #2477a6;
+      --yellow: #d79518;
+      --red: #c5392f;
+      --dark: #263433;
+      --shadow: 0 14px 36px rgba(36, 45, 45, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31, 37, 38, .045) 1px, transparent 1px),
+        linear-gradient(rgba(31, 37, 38, .035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    header {
+      padding: 22px 28px 14px;
+      background: var(--dark);
+      color: #fffaf0;
+      border-bottom: 5px solid #d79518;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: rgba(255, 250, 240, .74);
+      font-size: 14px;
+    }
+
+    .system-state {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 250, 240, .2);
+      background: rgba(255, 250, 240, .08);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 6px rgba(19, 138, 99, .18);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 28px 40px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .notice {
+      min-height: 44px;
+      padding: 12px 14px;
+      background: #fff;
+      border-left: 5px solid var(--green);
+      box-shadow: var(--shadow);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    button, input {
+      height: 44px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input {
+      width: min(380px, 100%);
+      padding: 0 12px;
+    }
+
+    button {
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: var(--dark);
+    }
+
+    .primary {
+      background: var(--dark);
+      color: #fffaf0;
+      border-color: var(--dark);
+    }
+
+    .danger {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      min-height: 138px;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metric-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .metric-value {
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .unit {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 9px;
+      background: rgba(36, 119, 166, .1);
+      color: var(--blue);
+      border: 1px solid rgba(36, 119, 166, .2);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .wide {
+      grid-column: span 2;
+      min-height: 330px;
+    }
+
+    .tall {
+      grid-row: span 2;
+      min-height: 330px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 250px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .status-list, .alarm-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 42px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .row strong {
+      color: var(--ink);
+    }
+
+    .alarm {
+      padding: 12px;
+      background: #fff;
+      border-left: 4px solid var(--green);
+      font-size: 14px;
+    }
+
+    .alarm.warn { border-left-color: var(--yellow); }
+    .alarm.danger { border-left-color: var(--red); color: var(--ink); }
+
+    .control-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .device-hero {
+      display: grid;
+      place-items: center;
+      height: 156px;
+      margin-bottom: 12px;
+      background:
+        radial-gradient(circle at center, rgba(19, 138, 99, .15), transparent 45%),
+        #fff;
+      border: 1px solid var(--line);
+    }
+
+    .fan {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border: 9px solid var(--dark);
+      border-radius: 50%;
+    }
+
+    .fan::before, .fan::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      background: var(--green);
+      clip-path: polygon(50% 0, 62% 40%, 100% 50%, 62% 60%, 50% 100%, 38% 60%, 0 50%, 38% 40%);
+      animation: spin 1.4s linear infinite;
+      transform-origin: center;
+    }
+
+    .fan.off::before, .fan.off::after {
+      animation-play-state: paused;
+      background: #9a9f9b;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1040px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wide, .tall { grid-column: span 2; }
+      .toolbar { grid-template-columns: 1fr; }
+      input { width: 100%; }
+    }
+
+    @media (max-width: 640px) {
+      header, main { padding-left: 16px; padding-right: 16px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .system-state { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+      .wide, .tall { grid-column: span 1; }
+      .control-panel { grid-template-columns: 1fr; }
+      canvas { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div>
+        <h1>实验室环境与设备用电安全监测系统</h1>
+        <p class="subtitle">应用层前端：实时监测、历史曲线、异常报警、设备远程控制</p>
+      </div>
+      <div class="system-state">
+        <span class="dot" id="systemDot"></span>
+        <div>
+          <strong id="systemText">系统正常</strong>
+          <div class="subtitle" id="clock">--:--:--</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div class="notice" id="notice">当前为模拟数据模式，可用于课程设计验收展示；接入 ESP8266 后可改为 HTTP/MQTT 数据源。</div>
+      <input id="apiInput" value="http://127.0.0.1:5000/api/latest" aria-label="数据接口地址" />
+      <button class="primary" id="modeBtn">模拟运行中</button>
+    </section>
+
+    <section class="grid">
+      <article class="card metric">
+        <div class="metric-label">环境温度 <span class="chip" id="tempTag">正常</span></div>
+        <div class="metric-value"><span id="temperature">26.4</span><span class="unit"> ℃</span></div>
+        <div class="row"><span>报警阈值</span><strong>35 ℃</strong></div>
+      </article>
+
+      <article class="card metric">
+        <div class="metric-label">环境湿度 <span class="chip" id="humiTag">正常</span></div>
+        <div class="metric-value"><span id="humidity">54</span><span class="unit"> %RH</span></div>
+        <div class="row"><span>报警阈值</span><strong>80 %RH</strong></div>
+      </article>
+
+      <article class="card metric">
+        <div class="metric-label">烟雾浓度 <span class="chip" id="smokeTag">正常</span></div>
+        <div class="metric-value"><span id="smoke">218</span><span class="unit"> ADC</span></div>
+        <div class="row"><span>报警阈值</span><strong>650 ADC</strong></div>
+      </article>
+
+      <article class="card metric">
+        <div class="metric-label">设备功率 <span class="chip" id="powerTag">运行</span></div>
+        <div class="metric-value"><span id="power">5.4</span><span class="unit"> W</span></div>
+        <div class="row"><span>计算方式</span><strong>U × I</strong></div>
+      </article>
+
+      <article class="card wide">
+        <div class="section-title">
+          <h2>历史趋势曲线</h2>
+          <span class="chip">最近 30 次采样</span>
+        </div>
+        <canvas id="trendCanvas" width="900" height="300"></canvas>
+      </article>
+
+      <article class="card tall">
+        <div class="section-title">
+          <h2>设备控制</h2>
+          <span class="chip" id="deviceChip">设备开启</span>
+        </div>
+        <div class="device-hero">
+          <div class="fan" id="fan"></div>
+        </div>
+        <div class="status-list">
+          <div class="row"><span>供电电压</span><strong><span id="voltage">12.1</span> V</strong></div>
+          <div class="row"><span>运行电流</span><strong><span id="current">0.45</span> A</strong></div>
+          <div class="row"><span>继电器状态</span><strong id="relayState">吸合</strong></div>
+          <div class="row"><span>通讯方式</span><strong>ESP8266 WiFi</strong></div>
+        </div>
+        <div class="control-panel">
+          <button class="primary" id="toggleDevice">关闭设备</button>
+          <button id="testAlarm">模拟报警</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <h2>采集节点</h2>
+          <span class="chip">Arduino Uno</span>
+        </div>
+        <div class="status-list">
+          <div class="row"><span>DHT11/DHT22</span><strong>D2</strong></div>
+          <div class="row"><span>MQ-2 AO</span><strong>A0</strong></div>
+          <div class="row"><span>ACS712 OUT</span><strong>A1</strong></div>
+          <div class="row"><span>电压检测 OUT</span><strong>A2</strong></div>
+          <div class="row"><span>继电器 / 蜂鸣器</span><strong>D7 / D8</strong></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <h2>报警记录</h2>
+          <span class="chip" id="alarmCount">0 条</span>
+        </div>
+        <div class="alarm-list" id="alarmList"></div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      接真实数据时，ESP8266 可通过 HTTP POST 上传 JSON：temperature、humidity、smoke、voltage、current、relay。
+    </p>
+  </main>
+
+  <script>
+    const limits = { temp: 35, humidity: 80, smoke: 650, voltageLow: 10, currentHigh: 1.2 };
+    const history = [];
+    let simulation = true;
+    let deviceOn = true;
+    let alarmCount = 0;
+    let forcedAlarmTicks = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function randomAround(base, spread, digits = 1) {
+      return Number((base + (Math.random() - 0.5) * spread).toFixed(digits));
+    }
+
+    function makeSample() {
+      const voltage = deviceOn ? randomAround(12.1, 0.4, 1) : randomAround(0.2, 0.2, 1);
+      const current = deviceOn ? randomAround(forcedAlarmTicks > 0 ? 1.55 : 0.45, 0.16, 2) : randomAround(0.01, 0.02, 2);
+      if (forcedAlarmTicks > 0) forcedAlarmTicks -= 1;
+      return {
+        time: new Date(),
+        temperature: randomAround(forcedAlarmTicks > 0 ? 37 : 26.5, 1.4, 1),
+        humidity: Math.round(randomAround(55, 5, 0)),
+        smoke: Math.round(randomAround(forcedAlarmTicks > 0 ? 720 : 230, 70, 0)),
+        voltage,
+        current,
+        relay: deviceOn,
+        power: Number((voltage * current).toFixed(1))
+      };
+    }
+
+    async function fetchSample() {
+      if (simulation) return makeSample();
+      const endpoint = $("apiInput").value.trim();
+      const res = await fetch(endpoint, { cache: "no-store" });
+      if (!res.ok) throw new Error("接口请求失败");
+      const data = await res.json();
+      return { time: new Date(), ...data, power: Number((data.voltage * data.current).toFixed(1)) };
+    }
+
+    function setChip(id, ok, text) {
+      const el = $(id);
+      el.textContent = text;
+      el.style.color = ok ? "var(--green)" : "var(--red)";
+      el.style.background = ok ? "rgba(19, 138, 99, .1)" : "rgba(197, 57, 47, .1)";
+      el.style.borderColor = ok ? "rgba(19, 138, 99, .22)" : "rgba(197, 57, 47, .22)";
+    }
+
+    function addAlarm(level, text) {
+      alarmCount += 1;
+      $("alarmCount").textContent = alarmCount + " 条";
+      const item = document.createElement("div");
+      item.className = "alarm " + level;
+      item.textContent = new Date().toLocaleTimeString() + "  " + text;
+      $("alarmList").prepend(item);
+      while ($("alarmList").children.length > 6) $("alarmList").lastChild.remove();
+    }
+
+    function evaluate(sample) {
+      const alarms = [];
+      if (sample.temperature > limits.temp) alarms.push(["danger", "环境温度过高"]);
+      if (sample.humidity > limits.humidity) alarms.push(["warn", "环境湿度过高"]);
+      if (sample.smoke > limits.smoke) alarms.push(["danger", "烟雾浓度异常"]);
+      if (deviceOn && sample.voltage < limits.voltageLow) alarms.push(["warn", "设备供电欠压"]);
+      if (sample.current > limits.currentHigh) alarms.push(["danger", "设备运行电流过高"]);
+
+      setChip("tempTag", sample.temperature <= limits.temp, sample.temperature <= limits.temp ? "正常" : "过高");
+      setChip("humiTag", sample.humidity <= limits.humidity, sample.humidity <= limits.humidity ? "正常" : "过高");
+      setChip("smokeTag", sample.smoke <= limits.smoke, sample.smoke <= limits.smoke ? "正常" : "报警");
+      setChip("powerTag", deviceOn, deviceOn ? "运行" : "停机");
+
+      const ok = alarms.length === 0;
+      $("systemText").textContent = ok ? "系统正常" : "存在异常";
+      $("systemDot").style.background = ok ? "var(--green)" : "var(--red)";
+      $("systemDot").style.boxShadow = ok ? "0 0 0 6px rgba(19, 138, 99, .18)" : "0 0 0 6px rgba(197, 57, 47, .18)";
+      if (alarms.length) alarms.forEach(([level, text]) => addAlarm(level, text));
+    }
+
+    function render(sample) {
+      $("clock").textContent = new Date().toLocaleTimeString();
+      $("temperature").textContent = sample.temperature.toFixed(1);
+      $("humidity").textContent = Math.round(sample.humidity);
+      $("smoke").textContent = Math.round(sample.smoke);
+      $("voltage").textContent = Number(sample.voltage).toFixed(1);
+      $("current").textContent = Number(sample.current).toFixed(2);
+      $("power").textContent = Number(sample.power).toFixed(1);
+      $("relayState").textContent = deviceOn ? "吸合" : "断开";
+      $("deviceChip").textContent = deviceOn ? "设备开启" : "设备关闭";
+      $("toggleDevice").textContent = deviceOn ? "关闭设备" : "开启设备";
+      $("fan").classList.toggle("off", !deviceOn);
+      history.push(sample);
+      while (history.length > 30) history.shift();
+      evaluate(sample);
+      drawChart();
+    }
+
+    function drawChart() {
+      const canvas = $("trendCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#e2dbcf";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(w - 20, y);
+        ctx.stroke();
+      }
+
+      drawLine("temperature", 15, 45, "#c5392f", "温度");
+      drawLine("humidity", 20, 90, "#2477a6", "湿度");
+      drawLine("smoke", 100, 800, "#d79518", "烟雾");
+
+      function drawLine(key, min, max, color, label) {
+        if (history.length < 2) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        history.forEach((p, i) => {
+          const x = 40 + i * ((w - 70) / 29);
+          const y = h - 28 - ((p[key] - min) / (max - min)) * (h - 56);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = "bold 18px Microsoft YaHei";
+        ctx.fillText(label, 52 + Object.keys({ temperature: 0, humidity: 1, smoke: 2 }).indexOf(key) * 86, 26);
+      }
+    }
+
+    async function tick() {
+      try {
+        const sample = await fetchSample();
+        render(sample);
+        $("notice").textContent = simulation
+          ? "当前为模拟数据模式，可用于课程设计验收展示；接入 ESP8266 后可改为 HTTP/MQTT 数据源。"
+          : "已切换到接口模式，正在从输入地址读取最新监测数据。";
+      } catch (err) {
+        addAlarm("warn", "数据接口连接失败，已保留上一帧数据");
+        $("notice").textContent = "接口读取失败，请检查 ESP8266 上传服务或本地服务器地址。";
+      }
+    }
+
+    $("modeBtn").addEventListener("click", () => {
+      simulation = !simulation;
+      $("modeBtn").textContent = simulation ? "模拟运行中" : "接口模式";
+    });
+
+    $("toggleDevice").addEventListener("click", () => {
+      deviceOn = !deviceOn;
+      addAlarm("warn", deviceOn ? "远程开启设备" : "远程关闭设备");
+    });
+
+    $("testAlarm").addEventListener("click", () => {
+      forcedAlarmTicks = 3;
+      addAlarm("danger", "手动触发报警测试");
+    });
+
+    tick();
+    setInterval(tick, 2000);
+  </script>
+</body>
+</html>

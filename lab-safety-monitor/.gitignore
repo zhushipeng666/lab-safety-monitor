@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+backend/lab_safety.db
+.idea/
+
